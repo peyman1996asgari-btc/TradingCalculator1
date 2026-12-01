@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitpey</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1218;--card:#181d27;--in:#0f131b;--line:#262d3a;--tx:#e8ebf0;--mu:#8a94a6;--gold:#e0b44c;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f5a623;--abad:#3a1c1f;--awarn:#3a2c14;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f2f4f8;--card:#fff;--in:#f6f8fb;--line:#dde2ea;--tx:#1b2130;--mu:#667085;--gold:#b8860b;--ok:#13875a;--bad:#d92d3a;--warn:#b86e00;--abad:#fde8ea;--awarn:#fff1d6;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Vazirmatn,Tahoma,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 14px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:10px}
+header div:last-child{text-align:end}
+.logo{font-size:26px;font-weight:700;letter-spacing:3px;color:var(--gold);text-align:center;direction:ltr}
+.sub{color:var(--mu);font-size:12px;text-align:center;margin-bottom:12px}
+.tb{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:9px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.full{grid-column:1/-1}
+label{display:inline;font-size:12px;color:var(--mu)}
+.q{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:0 4px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-size:11px;font-style:normal;cursor:pointer;user-select:none}
+.help{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:12px;color:var(--tx)}
+input:not([type=checkbox]),select{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;direction:ltr;text-align:start;margin-top:3px}
+select{direction:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--in);color:var(--tx);border-radius:20px;padding:3px 12px;font:inherit;cursor:pointer}
+.chip.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}.row b{direction:ltr}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.alert{padding:8px 10px;border-radius:9px;margin:6px 0;font-size:13px}
+.alert.bad{background:var(--abad)}.alert.warn{background:var(--awarn)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)}
+.chk label{font-size:14px;color:var(--tx)}
+pre{white-space:pre-wrap;direction:ltr;font-size:12px;color:var(--mu)}
+footer{text-align:center;color:var(--mu);opacity:.7;font-size:11px;margin:16px 0 8px;direction:ltr}
+</style>
+</head>
+<body>
+<main>
+<header><div><button class="tb" id="bl"></button> <button class="tb" id="bg">⚙️</button></div><div class="logo">BITPEY</div><div><button class="tb" id="bt"></button></div></header>
+<div class="sub" data-k="sub"></div>
+<div id="settings" hidden></div>
+<div id="form"></div>
+<div id="out"></div>
+<button class="tb" id="tst" data-k="test"></button>
+<pre id="tr"></pre>
+<footer>Developer: Peyman Asgari</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const T={fa:{sub:'ماشین‌حساب مدیریت سرمایه · XAUUSD · نسخه ۰٫۱',test:'اجرای تست فرمول‌ها',
+s_acc:'تنظیمات حساب',s_t1:'معامله اول',s_t2:'ورود دوم',s_d:'ریسک روزانه',s_live:'قیمت لحظه‌ای و سود/زیان',liveon:'نمایش سود/زیان لحظه‌ای (روشن/خاموش)',h_liveon:'با روشن کردن، سود و زیان معامله‌ها با قیمت فعلی طلا محاسبه می‌شود. خاموش باشد این بخش نمایش داده نمی‌شود.',px:'قیمت لحظه‌ای طلا (Bid)',h_px:'قیمت فعلی XAUUSD را از MT5 وارد کن. دریافت خودکار قیمت در این نسخه فعال نیست.',lp:'سود/زیان لحظه‌ای معامله اول',lp2:'سود/زیان لحظه‌ای معامله دوم',lpt:'مجموع سود/زیان لحظه‌ای',lr:'بر حسب R',lnote:'فرض: معامله در قیمت ورود باز شده است.',
+acc:'نوع حساب',h_acc:'Standard: موجودی به دلار. Cent: موجودی به سنت (۱۰۰ سنت = ۱ دلار).',o_std:'Standard (دلاری)',o_cent:'Cent (سنتی)',
+bal:'موجودی',h_bal:'کل پول حساب. در حساب سنتی عدد را به سنت وارد کن.',
+cs:'اندازه قرارداد (اونس در هر لات)',h_cs:'تعداد اونس طلا در ۱ لات. در MT5: روی نماد راست‌کلیک ← Specification ← Contract size. معمولاً ۱۰۰.',
+lev:'لوریج',h_lev:'اهرم حساب؛ مثلاً ۵۰۰ یعنی ۱:۵۰۰. فقط برای محاسبه مارجین لازم است.',
+vmin:'حداقل حجم (لات)',h_vmin:'کوچک‌ترین حجمی که بروکر اجازه می‌دهد (Min volume در Specification).',
+vmax:'حداکثر حجم (لات)',h_vmax:'بزرگ‌ترین حجم مجاز برای یک معامله (Max volume).',
+vstep:'گام حجم',h_vstep:'حجم فقط به مضرب این عدد قابل تنظیم است (Volume step)، مثلاً ۰٫۰۱.',
+comm:'کمیسیون هر لات ($)',h_comm:'مجموع کمیسیون باز و بستن ۱ لات به دلار. اگر بروکر کمیسیون نمی‌گیرد ۰ بگذار.',
+dir:'جهت معامله',h_dir:'Buy یعنی انتظار صعود، Sell یعنی انتظار نزول.',o_buy:'Buy (خرید)',o_sell:'Sell (فروش)',
+spr:'اسپرد (دلار)',h_spr:'اختلاف قیمت Ask و Bid به دلار، مثلاً 0.30. از پنجره قیمت‌ها در MT5 بگیر.',
+e1:'قیمت ورود (Bid)',h_e1:'قیمتی که روی چارت می‌بینی و می‌خواهی با آن وارد شوی.',
+sl:'حد ضرر (Bid)',h_sl:'قیمتی که اگر بازار به آن برسد معامله بسته می‌شود. برای خرید زیر ورود و برای فروش بالای ورود باشد.',
+rp:'ریسک دلخواه (٪)',h_rp:'چند درصد از موجودی را حاضری در این معامله از دست بدهی. توصیه: ۱ تا ۳٪.',
+rr:'نسبت R:R',h_rr:'سود هدف نسبت به ریسک. عدد ۲ یعنی سود احتمالی دو برابر زیان احتمالی.',
+sim:'حالت شبیه‌سازی (اجازه ریسک بیش از ۱۰٪)',h_sim:'فقط برای تمرین و تست. در معامله واقعی بیشتر از ۱۰٪ ریسک نکن.',
+e2on:'فعال‌سازی ورود دوم (حد ضرر مشترک)',h_e2on:'یک ورود دوم بین ورود اول و حد ضرر؛ هر دو معامله یک حد ضرر دارند.',
+e2:'قیمت ورود دوم (پیش‌فرض: وسط)',h_e2:'پیش‌فرض: وسط ورود اول و حد ضرر، خودکار. با پاک کردن این کادر دوباره خودکار محاسبه می‌شود. می‌توانی عدد دلخواه بگذاری.',
+rp2:'ریسک معامله دوم (٪)',h_rp2:'درصد ریسک معامله دوم. مجموع دو ریسک جداگانه نشان داده می‌شود.',
+rr2:'R:R معامله دوم',h_rr2:'نسبت سود به ریسک مخصوص معامله دوم.',
+dp:'سقف ریسک روزانه (٪)',h_dp:'حداکثر درصدی از موجودی که در یک روز حاضری از دست بدهی.',
+du:'ریسک مصرف‌شده امروز ($)',h_du:'مجموع زیان‌ها یا ریسک‌هایی که امروز مصرف کرده‌ای، به دلار.',
+unit:'لات',cents:'سنت',r1:'نتیجه معامله اول',r2:'معامله دوم (ورود ',lots:'حجم پیشنهادی',ra:'ریسک مجاز',loss:'زیان واقعی در استاپ',rpct:'درصد ریسک واقعی',dist:'فاصله استاپ (با اسپرد)',tp:'قیمت تارگت (Bid)',pf:'سود احتمالی در تارگت',mg:'مارجین لازم',
+tot:'مجموع ریسک هر دو معامله',dh:'بودجه ریسک روزانه',dcap:'ریسک مجاز روزانه',dused:'مصرف‌شده',dthis:'ریسک این معامله‌ها',drem:'باقی‌مانده',dn:'معاملات باقی‌مانده (با ریسک اول)',
+e_side:'حد ضرر در سمت اشتباه نسبت به ورود است.',e_min:'حداقل حجم بروکر ریسک را بیشتر از حد مجاز می‌کند؛ معامله غیرمجاز است.',e_mg:'مارجین از موجودی بیشتر است.',e_10:'ریسک بالاتر از ۱۰٪ فقط در حالت شبیه‌سازی مجاز است.',e_10w:'ریسک ۱۰٪ بسیار خطرناک است.',e_tot:'مجموع ریسک دو معامله بیشتر از ۱۰٪ است.',e_stop:'⛔ سقف ضرر روزانه پر شده؛ معامله نکن.',e_over:'این معامله(ها) از بودجه باقی‌مانده روزانه بیشتر است.',e_ill:'⛔ معامله غیرمجاز',e_fill:'همه فیلدهای لازم را با عدد مثبت پر کن.',e_2:'ریسک و R:R معامله دوم را وارد کن.',balc:'(سنت)',bald:'(دلار)',lt:'روشن',dk:'تیره'},
+en:{sub:'Risk management calculator · XAUUSD · v0.1',test:'Run formula tests',
+s_acc:'Account settings',s_t1:'First trade',s_t2:'Second entry',s_d:'Daily risk',s_live:'Live price & P/L',liveon:'Show live P/L (on/off)',h_liveon:'When on, P/L of the trades is calculated at the current gold price. When off, this section is hidden.',px:'Live gold price (Bid)',h_px:'Enter the current XAUUSD price from MT5. Automatic price feed is not active in this version.',lp:'Live P/L, first trade',lp2:'Live P/L, second trade',lpt:'Total live P/L',lr:'In R',lnote:'Assumes the trade was opened at the entry price.',
+acc:'Account type',h_acc:'Standard: balance in dollars. Cent: balance in cents (100 cents = $1).',o_std:'Standard (USD)',o_cent:'Cent',
+bal:'Balance',h_bal:'Total account money. For a Cent account enter it in cents.',
+cs:'Contract size (oz per lot)',h_cs:'Ounces of gold in 1 lot. In MT5: right-click the symbol → Specification → Contract size. Usually 100.',
+lev:'Leverage',h_lev:'Account leverage; e.g. 500 means 1:500. Only used for the margin estimate.',
+vmin:'Min volume (lots)',h_vmin:'Smallest volume the broker allows (Min volume in Specification).',
+vmax:'Max volume (lots)',h_vmax:'Largest volume allowed per trade (Max volume).',
+vstep:'Volume step',h_vstep:'Volume can only change in multiples of this (Volume step), e.g. 0.01.',
+comm:'Commission per lot ($)',h_comm:'Total commission to open and close 1 lot, in dollars. Use 0 if your broker charges none.',
+dir:'Direction',h_dir:'Buy = you expect price to rise, Sell = you expect it to fall.',o_buy:'Buy',o_sell:'Sell',
+spr:'Spread ($)',h_spr:'Difference between Ask and Bid in dollars, e.g. 0.30. See the Market Watch in MT5.',
+e1:'Entry price (Bid)',h_e1:'The chart price you plan to enter at.',
+sl:'Stop loss (Bid)',h_sl:'Price at which the trade closes at a loss. Below entry for Buy, above entry for Sell.',
+rp:'Custom risk (%)',h_rp:'What percent of your balance you accept losing on this trade. Suggested: 1–3%.',
+rr:'R:R ratio',h_rr:'Target profit relative to risk. 2 means potential profit is twice the potential loss.',
+sim:'Simulation mode (allow risk above 10%)',h_sim:'For practice only. Never risk more than 10% on a real trade.',
+e2on:'Enable second entry (shared stop loss)',h_e2on:'A second entry between your first entry and the stop; both trades share one stop loss.',
+e2:'Second entry price (default: midpoint)',h_e2:'Defaults to the midpoint of entry 1 and the stop, updated automatically. Type your own price to fix it; clear the box to return to automatic.',
+rp2:'Second trade risk (%)',h_rp2:'Risk percent for the second trade. Combined risk of both is shown.',
+rr2:'Second trade R:R',h_rr2:'Reward-to-risk ratio for the second trade only.',
+dp:'Daily risk cap (%)',h_dp:'Maximum percent of balance you are willing to lose in one day.',
+du:'Risk used today ($)',h_du:'Total losses or risk already used today, in dollars.',
+unit:'lots',cents:'cents',r1:'First trade result',r2:'Second trade (entry ',lots:'Suggested volume',ra:'Allowed risk',loss:'Actual loss at stop',rpct:'Actual risk %',dist:'Stop distance (with spread)',tp:'Target price (Bid)',pf:'Potential profit at target',mg:'Required margin',
+tot:'Total risk of both trades',dh:'Daily risk budget',dcap:'Daily allowed risk',dused:'Used',dthis:'Risk of these trades',drem:'Remaining',dn:'Trades left (at first risk)',
+e_side:'Stop loss is on the wrong side of the entry.',e_min:'The broker minimum volume exceeds your allowed risk; trade not permitted.',e_mg:'Margin exceeds your balance.',e_10:'Risk above 10% is only allowed in simulation mode.',e_10w:'10% risk is very dangerous.',e_tot:'Combined risk of both trades is above 10%.',e_stop:'⛔ Daily loss limit reached; stop trading.',e_over:'These trade(s) exceed the remaining daily budget.',e_ill:'⛔ Trade not permitted',e_fill:'Fill all required fields with positive numbers.',e_2:'Enter risk and R:R for the second trade.',balc:'(cents)',bald:'(USD)',lt:'Light',dk:'Dark'}};
+let lang='fa';const t=k=>T[lang][k]||k;
+const FA='۰۱۲۳۴۵۶۷۸۹',AR='٠١٢٣٤٥٦٧٨٩';
+const num=id=>{const s=$(id).value.replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[٫,]/g,'.').trim();return s===''?NaN:parseFloat(s)};
+const f=(x,d=2)=>isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+
+/* ===== هسته محاسبات / Core ===== */
+function calcTrade(p){
+  const buy=p.dir==='buy';
+  const fill=buy?p.entry+p.spread:p.entry;
+  const dist=buy?fill-p.sl:p.sl+p.spread-p.entry;
+  if(!(dist>0))return{error:'e_side'};
+  const perLot=dist*p.contract+p.comm;
+  let lots=Math.floor(p.riskUSD/perLot/p.step+1e-9)*p.step;lots=+lots.toFixed(8);
+  let blocked=null;
+  if(lots<p.min){lots=p.min;if(lots*perLot>p.riskUSD*1.0000001)blocked='e_min'}
+  if(lots>p.max)lots=p.max;
+  const tp=buy?fill+p.rr*dist:p.entry-p.rr*dist-p.spread;
+  return{lots,dist,fill,actual:lots*perLot,tp,blocked,margin:lots*p.contract*p.entry/p.lev,profit:lots*p.rr*dist*p.contract-lots*p.comm};
+}
+
+/* ===== فرم / Form ===== */
+const S=[
+['s_acc',[['acc','sel','std',[['std','o_std'],['cent','o_cent']]],['bal','n',1000],['cs','n',100],['lev','n',500],['vmin','n',0.01],['vmax','n',100],['vstep','n',0.01],['comm','n',0]]],
+['s_t1',[['dir','sel','buy',[['buy','o_buy'],['sell','o_sell']]],['spr','n',0.3],['e1','n',2000],['sl','n',1995],['rc','chips'],['rp','n',1],['rr','n',2],['rrc','chips'],['sim','chk']]],
+['s_t2',[['e2on','chk'],['e2','n',''],['rp2','n',1],['rr2','n',2]]],
+['s_d',[['dp','n',5],['du','n',0]]],
+['s_live',[['liveon','chk'],['px','n','']]]];
+const lab=id=>`<label data-k="${id}"></label><i class="q" data-q="${id}">?</i><div class="help" data-h="${id}" hidden></div>`;
+$('form').innerHTML=['s_d','s_live','s_t1','s_t2','s_acc'].map(k=>S.find(x=>x[0]===k)).map(([st,fs])=>`<div class="card" id="c_${st}"><h2 data-k="${st}"></h2><div class="g">`+fs.map(([id,ty,v,o])=>{
+ if(ty==='chips')return `<div class="chips full" id="${id}"></div>`;
+ if(ty==='chk')return `<div class="full"><div class="chk"><input type="checkbox" id="${id}">${lab(id)}</div></div>`;
+ if(ty==='sel')return `<div>${lab(id)}<select id="${id}">${o.map(([a,b])=>`<option value="${a}" data-k="${b}"></option>`).join('')}</select></div>`;
+ return `<div>${lab(id)}<input id="${id}" inputmode="decimal" value="${v}"></div>`}).join('')+`</div></div>`).join('');
+$('settings').appendChild($('c_s_acc'));$('bg').onclick=()=>{$('settings').hidden=!$('settings').hidden};
+function chips(el,arr,inp,fm){arr.forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=fm(v);b.dataset.v=v;b.onclick=()=>{$(inp).value=v;run()};$(el).appendChild(b)})}
+chips('rc',[1,2,3,5,10],'rp',v=>v+'%');chips('rrc',[1,1.5,2,3,4],'rr',v=>'1:'+v);
+document.addEventListener('click',e=>{const q=e.target.closest('.q');if(q){const h=document.querySelector(`[data-h="${q.dataset.q}"]`);h.hidden=!h.hidden}});
+
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+  document.querySelectorAll('[data-k]').forEach(e=>e.textContent=t(e.dataset.k));
+  document.querySelectorAll('[data-h]').forEach(e=>e.textContent=t('h_'+e.dataset.h));
+  $('bl').textContent=lang==='fa'?'English':'فارسی';
+  const th=document.documentElement.dataset.theme;$('bt').textContent=th==='light'?'🌙 '+t('dk'):'☀️ '+t('lt');
+  run();
+}
+$('bl').onclick=()=>{lang=lang==='fa'?'en':'fa';sv('lang',lang);applyLang()};
+$('bt').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';sv('theme',r.dataset.theme);applyLang()};
+function sv(k,v){try{localStorage.setItem('bitpey_'+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem('bitpey_'+k)}catch(e){return null}}
+
+/* ===== اجرا / Run ===== */
+let e2m=false;
+function run(){
+  if(!e2m){const m=(num('e1')+num('sl'))/2;$('e2').value=isFinite(m)?String(+m.toFixed(2)):''}
+  const cent=$('acc').value==='cent';
+  const out=[];const al=(c,k)=>out.push(`<div class="alert ${c}">${t(k)}</div>`);
+  const bl=document.querySelector('[data-k="bal"]');if(bl)bl.textContent=t('bal')+' '+(cent?t('balc'):t('bald'));
+  document.querySelectorAll('#rc .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===num('rp')));
+  document.querySelectorAll('#rrc .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===num('rr')));
+  const balRaw=num('bal'),bal=cent?balRaw/100:balRaw;
+  const base={dir:$('dir').value,spread:num('spr')||0,comm:num('comm')||0,contract:num('cs'),min:num('vmin'),max:num('vmax'),step:num('vstep'),lev:num('lev')||1,sl:num('sl')};
+  if([bal,base.contract,base.min,base.max,base.step,base.sl,num('e1'),num('rp'),num('rr')].some(x=>!isFinite(x)||x<=0)){$('out').innerHTML=`<div class="alert warn">${t('e_fill')}</div>`;return}
+  const sim=$('sim').checked,rp=num('rp');
+  if(rp>10&&!sim)al('bad','e_10');
+  if(rp>=10)al('warn','e_10w');
+  const money=u=>cent?`${f(u,2)}$ (${f(u*100,0)} ${t('cents')})`:`${f(u,2)}$`;
+  const t1=calcTrade({...base,entry:num('e1'),riskUSD:bal*rp/100,rr:num('rr')});
+  if(t1.error){$('out').innerHTML=`<div class="alert bad">${t(t1.error)}</div>`;return}
+  const rows=(r,title,rpc)=>{
+    let h=`<div class="card"><h2>${title}</h2>`;
+    if(r.blocked)h+=`<div class="alert bad">${t(r.blocked)}</div>`;
+    const x=(a,b,c='')=>h+=`<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`;
+    x(t('lots'),f(r.lots,2)+' '+t('unit'),'ok');x(t('ra'),money(bal*rpc/100));x(t('loss'),money(r.actual),'bad');
+    x(t('rpct'),f(r.actual/bal*100,2)+'%');x(t('dist'),f(r.dist,2)+' $');x(t('tp'),f(r.tp,2),'ok');x(t('pf'),money(r.profit),'ok');x(t('mg'),money(r.margin));
+    if(r.margin>bal)h+=`<div class="alert bad">${t('e_mg')}</div>`;
+    return h+'</div>'};
+  let total=t1.actual,blocked=!!t1.blocked;const act=[[t1,t('lp'),num('e1')]];
+  let html=rows(t1,t('r1'),rp);
+  if($('e2on').checked){
+    const e1=num('e1');let e2=num('e2');if(!isFinite(e2))e2=(e1+base.sl)/2;
+    const rp2=num('rp2'),rr2=num('rr2');
+    if(!(rp2>0)||!(rr2>0))al('warn','e_2');
+    else{const t2=calcTrade({...base,entry:e2,riskUSD:bal*rp2/100,rr:rr2});
+      if(t2.error)al('bad',t2.error);
+      else{html+=rows(t2,t('r2')+f(e2,2)+')',rp2);act.push([t2,t('lp2'),e2]);total+=t2.actual;blocked=blocked||!!t2.blocked;
+        html+=`<div class="card"><div class="row"><span>${t('tot')}</span><b class="bad">${money(total)} (${f(total/bal*100,2)}%)</b></div></div>`;
+        if(total/bal*100>10&&!sim)al('bad','e_tot')}}}
+  let dhtml='',lhtml='';const dp=num('dp'),du=num('du')||0;
+  if(dp>0){
+    const cap=bal*dp/100,rem=cap-du,n=t1.actual>0?Math.floor(Math.max(rem,0)/t1.actual):0;
+    let d=`<div class="card"><h2>${t('dh')}</h2>`;
+    const x=(a,b,c='')=>d+=`<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`;
+    x(t('dcap'),money(cap));x(t('dused'),money(du)+` (${f(du/cap*100,0)}%)`);x(t('dthis'),money(total));x(t('drem'),money(rem),rem<0?'bad':'ok');x(t('dn'),n);
+    d+='</div>';
+    if(rem<=0)al('bad','e_stop');else if(du+total>cap+1e-9)al('warn','e_over');
+    dhtml=d}
+  const px=num('px');
+  if($('liveon').checked&&px>0){
+    let sum=0,L=`<div class="card"><h2>${t('s_live')}</h2>`;
+    act.forEach(([r,nm,en])=>{const buy=base.dir==='buy',p=((buy?px-(en+base.spread):en-(px+base.spread))*base.contract-base.comm)*r.lots;sum+=p;L+=`<div class="row"><span>${nm}</span><b class="${p>=0?'ok':'bad'}">${p>=0?'+':''}${money(p)}</b></div>`});
+    L+=`<div class="row"><span>${t('lpt')}</span><b class="${sum>=0?'ok':'bad'}">${sum>=0?'+':''}${money(sum)} (${f(sum/bal*100,2)}%)</b></div>`;
+    L+=`<div class="row"><span>${t('lr')}</span><b>${f(sum/total,2)} R</b></div><div class="sub">${t('lnote')}</div></div>`;
+    lhtml=L}
+  $('out').innerHTML=out.join('')+(blocked?`<div class="alert bad">${t('e_ill')}</div>`:'')+dhtml+html+lhtml;
+}
+
+/* ===== Tests ===== */
+function tests(){
+  const b={spread:0,comm:0,contract:100,min:0.01,max:100,step:0.01,lev:500,rr:2},T2=[];
+  const ck=(n,a,e)=>T2.push((Math.abs(a-e)<1e-6?'✅ ':'❌ ')+n+` → ${a} (expected ${e})`);
+  let r=calcTrade({...b,dir:'buy',entry:2000,sl:1990,riskUSD:10});ck('lots: risk 10$, stop 10$',r.lots,0.01);ck('buy target R2',r.tp,2020);
+  r=calcTrade({...b,dir:'sell',entry:2000,sl:2010,riskUSD:10});ck('sell target R2',r.tp,1980);
+  r=calcTrade({...b,dir:'buy',entry:2000,sl:1999,riskUSD:10});ck('lots: stop 1$',r.lots,0.1);
+  r=calcTrade({...b,dir:'buy',entry:2000,sl:1990,spread:0.5,riskUSD:105});ck('buy spread: dist',r.dist,10.5);ck('buy spread: lots',r.lots,0.1);
+  r=calcTrade({...b,dir:'sell',entry:2000,sl:2010,spread:0.5,riskUSD:105});ck('sell spread: target',r.tp,1978.5);
+  r=calcTrade({...b,dir:'buy',entry:2000,sl:1900,riskUSD:10});ck('min volume blocked',r.blocked?1:0,1);
+  r=calcTrade({...b,dir:'buy',entry:2000,sl:2005,riskUSD:10});ck('wrong-side stop',r.error?1:0,1);
+  $('tr').textContent=T2.join('\n');
+}
+document.addEventListener('input',e=>{if(e.target.id==='e2')e2m=$('e2').value.trim()!=='';run()});
+$('tst').onclick=tests;
+const sl_=ld('lang'),st_=ld('theme');if(sl_==='en')lang='en';
+document.documentElement.dataset.theme=st_==='light'?'light':'dark';
+applyLang();
+</script>
+</body>
+</html>
